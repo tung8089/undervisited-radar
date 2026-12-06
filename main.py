@@ -23,17 +23,22 @@ where nothing broke out scores 0 while an empty list scores 1:
   (last-half mean vs first-half mean of daily visits). On the practice
   weeks this is about -0.10 on nothing-broke-out weeks and -0.03 or higher
   on every week with breakouts, so a value below -0.06 answers [].
-* Confidence gate: if the best game's probability is below 0.55, answer [].
+* Confidence gate: if the best game's probability is below 0.50, answer [].
+  The 0.50 bar is set from leave-one-case-out predictions: the top true
+  breakout on one practice week scores 0.548, just under the earlier 0.55
+  bar, while every nothing-broke-out week tops out at 0.45, so 0.50 keeps a
+  real margin on both sides.
 
 Otherwise the games with probability >= 0.25 are ranked best-first, at
-most 10. Leave-one-case-out on the 12 practice snapshots: 10/12 pass at
+most 10. Leave-one-case-out on the 12 practice snapshots: 11/12 pass at
 bar 0.4 (quiet weeks p02, p03; normal p05, p06; viral p07-p09; nothing
-weeks p10-p12 all pass; p01 and p04 fail).
+weeks p10-p12 all pass, and p04 passes since its top breakout scores
+0.548; only p01 fails, its breakouts scoring 0.03 and 0.10 out-of-fold).
 
 Degenerate case: the sponsor's example snapshot holds a single eligible
 game, with a 7-day history instead of 14. The gates above are tuned on
 14-day snapshots, so with exactly one eligible game the pick is made on a
-lower bar (probability >= 0.2) instead of the 0.55 gate.
+lower bar (probability >= 0.2) instead of the 0.50 gate.
 
 Invocation (as the grader runs it): `python3 main.py` with no arguments,
 stdin closed, /input holding exactly one <id>.in, /output fresh. The
@@ -49,7 +54,7 @@ import sys
 
 # Tuned on leave-one-case-out predictions over the 12 practice snapshots.
 DRIFT_GATE = -0.06   # median log-growth below this -> empty list
-PROB_GATE = 0.55     # best game's probability below this -> empty list
+PROB_GATE = 0.50     # best game's probability below this -> empty list
 PICK_CUT = 0.25      # a game needs at least this probability to be picked
 MAX_PICKS = 10
 VISITS_CAP = 25000
